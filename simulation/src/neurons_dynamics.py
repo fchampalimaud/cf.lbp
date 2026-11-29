@@ -886,6 +886,10 @@ this one does **not** apply noise:
             raise ValueError(
                 f"PulseLayer '{self.name}': declared n={self.n} but connection implies n={n}")
 
+    def resize(self, n):
+        self.register_buffer('_s', torch.zeros(n))
+        super().resize(n)
+
     def reset(self):
         if self.n is None:
             return

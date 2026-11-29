@@ -78,6 +78,8 @@ Core layer math, serialisation, and visualiser smoke tests.
 | `test_activation_panel_supports_sensors` | A sensor (which has no `.output` attribute) can be pinned too — `update_activation_panel` reads its current reading from `brain.<sensor.name>`, set each tick by `sim_engine.step_agents` |
 | `test_sensors_reorder_vertically_within_their_column` | Dragging a sensor up or down in its own column reorders the column like a layer; a lateralized sensor moves as one entry (grabbed by either half), and the order survives a rebuild and save/load (`viz_row`). Regression: the drop handler only reordered layers |
 | `test_side_view_drag_preserves_sensor_z` | Dragging a sensor container in the side view updates its `z`, not just its column (regression: cross-column and same-column drag handlers used to leave `sensor.z` frozen) |
+| `test_layer_edit_changing_n_resizes_state` | Changing a layer's `n` in its properties dialog resizes its state (including a PulseLayer's extra buffer), so the next step runs instead of raising a size mismatch that stopped the simulation loop until restart |
+| `test_ring_self_connection_arcs_are_clickable` | Clicking an arc between a ring layer's closely packed neurons selects its self-connection, while clicking a neuron still selects the neuron (regression: the node hit radius covered the whole ring, and clicks test nodes before edges) |
 | `test_paste_selection_bumps_connections_identity` | `_paste_selection` gives `circuit.connections` a fresh list identity after appending, so the `conn_id`-gated caches in `step_network` don't silently miss pasted connections (regression: `.append()` alone doesn't change `id()`) |
 | `test_world_serializer_round_trip` | `save_world_file` → `load_world_file` preserves world state, including per-object/per-wall/floor texture assignments |
 | `test_mujoco_build_xml_textures` | MuJoCo XML builder dedupes repeated texture files into one `<texture>`/`<material>` pair, uses `material=` for textured geometry and `rgba=` for untextured, and produces byte-identical output when no textures are used |
@@ -117,6 +119,7 @@ Core layer math, serialisation, and visualiser smoke tests.
 | `test_headless_session_loads_all_agents_and_runs` | `session_loader.build_simulation` builds every agent group of a saved session without the GUI (multi-agent tutorial: 3 agents, all with brains), and the result can be stepped |
 | `test_simulation_runs_without_qt` | Importing the simulation core (`simulation`, `sim_engine`, `agent_registry`, `session_loader`, `headless`) in a fresh interpreter never imports PySide6 or pyqtgraph |
 | `test_step_agents_renders_due_cameras_only` | `step_agents` renders `fps > 0` cameras on their schedule and leaves `fps = 0` cameras to the display loop |
+| `test_step_error_pauses_simulation_instead_of_killing_loop` | An error inside a step pauses the simulation and emits `sig_step_error` (for a running frame and for a single Step); once the cause is gone, Run works again — the loop used to die silently with the status stuck at RUNNING |
 | `test_loop_stop_at_time_ends_run_on_exact_step` | Loop group: with `SimController.stop_at_time` set, a frame stops on the exact tick that reaches it (even mid-batch at high speed), pauses and emits `sig_run_finished`; after `reset()` the next run takes the same number of steps |
 
 ## `tests/test_logger.py`

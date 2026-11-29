@@ -632,7 +632,10 @@ def step_network(brain, dt):
         if layer.name == _DEBUG_LAYER:
             print(f"[DEBUG-LAYER] {layer.name}: pre-step inp={inp}")
 
-        layer.step(inp, dt)
+        try:
+            layer.step(inp, dt)
+        except Exception as exc:
+            raise RuntimeError(f"layer '{layer.name}': {exc}") from exc
 
         if layer.name == _DEBUG_LAYER:
             print(f"[DEBUG-LAYER] {layer.name}: post-step output={layer.output}")

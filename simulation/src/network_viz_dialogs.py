@@ -1872,6 +1872,7 @@ class NetworkDialogs:
         if layer.name == 'motor':
             new_name = 'motor'
             values['n'] = layer.n
+        old_n = layer.n
         new_n = values.get('n', layer.n)
         if new_n != layer.n and not self._drop_incompatible_connections(layer, new_n):
             return
@@ -1899,6 +1900,9 @@ class NetworkDialogs:
                                 "n_filters has been corrected to 1.")
             layer.n_filters = 1
         _sync_image_layer_n(layer)
+        # The state buffers were sized for the old n; stepping with them would crash.
+        if layer.n != old_n and layer.n and hasattr(layer, 'resize'):
+            layer.resize(layer.n)
 
         # If lateralized was just turned on (had no pair before), create the _R partner now;
         # if it was turned off, the pair becomes one layer again.
@@ -1915,9 +1919,12 @@ class NetworkDialogs:
         if pair_name:
             partner = partner_layer(self.win.gui.circuit.layers, layer)
             if partner is not None:
+                partner_old_n = partner.n
                 for pname in type(layer).lateral_sync_params():
                     if hasattr(layer, pname):
                         setattr(partner, pname, getattr(layer, pname))
+                if partner.n != partner_old_n and partner.n and hasattr(partner, 'resize'):
+                    partner.resize(partner.n)
                 for attr in ('group', 'z', 'neuromodulator_transmitter',
                              'neuromodulator_color', 'modulators'):
                     if hasattr(layer, attr):

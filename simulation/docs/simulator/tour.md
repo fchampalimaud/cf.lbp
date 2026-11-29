@@ -248,3 +248,4 @@ A thin bar at the very bottom of the window. Shows:
 
 - **● RUNNING**, **⏸ PAUSED** or **■ STOPPED** (reset, back at the start) — current simulation state.
 - Step time and speed multiplier on the right, updated each render frame.
+- If something in the brain fails during a step (for example a layer whose size no longer matches its connections), the simulation pauses and the status bar shows the error, naming the layer when it can. The full details are printed in the console window. Fix the cause and press **▶ Run** again; there's no need to restart.

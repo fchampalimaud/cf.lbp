@@ -139,7 +139,7 @@ class NetworkViewBox(pg.ViewBox):
                 mouse_pt = self.mapSceneToView(ev.scenePos())
                 if nw.editing.conn_from is not None:
                     nw.renderer.hide_conn_preview()
-                    hit = nw.editing.node_at(mouse_pt)
+                    hit = nw.editing.node_at(mouse_pt, generous=True)
                     if hit is not None:
                         src_layer = nw.editing.conn_from.rsplit('_', 1)[0]
                         tgt_layer = hit.rsplit('_', 1)[0]
@@ -1278,14 +1278,29 @@ class NetworkEditing:
                     result = (sn.rsplit('_', 1)[0], tn.rsplit('_', 1)[0])
         return result
 
-    def node_at(self, pt):
-        """Return the node key nearest to view-space point *pt*, or None."""
-        r2 = (self.win._NODE_R * 1.3) ** 2
-        best, best_d2 = None, float('inf')
+    # Image nodes draw a ring of this radius in data units (see _draw_edge's _IMAGE_R).
+    _IMAGE_HIT_R = 0.12
+
+    def node_at(self, pt, generous=False):
+        """Node key under view-space point *pt*, or None."""
+        # Drawn circle only, so arcs between packed nodes (a ring's self-connection)
+        # stay clickable; *generous* keeps a fixed larger radius for drop targets.
+        if generous:
+            rx = ry = self.win._NODE_R * 1.3
+        else:
+            px_w, px_h = self.win._vb.viewPixelSize()
+            rx = self.win._NODE_R * 120 * px_w * 1.15
+            ry = self.win._NODE_R * 120 * px_h * 1.15
+        img_keys = self.win.renderer.drawn.img_node_keys
+        best, best_d = None, float('inf')
         for name, (x, y) in self.win._lay.positions.items():
-            d2 = (pt.x() - x) ** 2 + (pt.y() - y) ** 2
-            if d2 <= r2 and d2 < best_d2:
-                best, best_d2 = name, d2
+            ex, ey = pt.x() - x, pt.y() - y
+            if name in img_keys:
+                d = (ex * ex + ey * ey) / self._IMAGE_HIT_R ** 2
+            else:
+                d = (ex / rx) ** 2 + (ey / ry) ** 2
+            if d <= 1.0 and d < best_d:
+                best, best_d = name, d
         return best
 
     def note_at(self, pt):

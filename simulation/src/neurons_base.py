@@ -410,6 +410,13 @@ class DynamicsBase:
             raise ValueError(
                 f"{self.__class__.__name__} '{self.name}': declared n={self.n} but connection implies n={n}")
 
+    def resize(self, n):
+        """Change n after construction; state restarts from x0 at the new size."""
+        self.n = n
+        self._init_dynamics_buffers(n)
+        self.output = torch.zeros(n)
+        self.reset()   # subclasses' own per-neuron state (e.g. learning layers' history)
+
     def reset(self):
         if self.n is None:
             return

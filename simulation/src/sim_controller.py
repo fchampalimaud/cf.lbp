@@ -14,6 +14,7 @@ keeps methods that coordinate more than one of them.
 """
 
 import time
+import traceback
 import numpy as np
 
 from PySide6.QtCore import QObject, QTimer, Qt, Signal
@@ -53,6 +54,7 @@ class SimController(QObject):
         # used for oscilloscope trace-appending, which needs full physics-rate resolution)
     sig_tick_values     = Signal(object)     # dict[str, float] — once per physics substep
     sig_run_finished    = Signal()           # sim_time reached stop_at_time; the sim is paused
+    sig_step_error      = Signal(str)        # a step raised; the sim is paused (message for the status bar)
 
     # Real-robot mode: how long each frame runs network ticks before redrawing and
     # handing control back to Qt. Key presses (manual driving) are only seen between
@@ -272,9 +274,20 @@ class SimController(QObject):
             return
         self.sim.render_free_running_cameras()
 
+    def _on_step_error(self, exc):
+        """Any error during a step pauses the sim instead of silently killing the
+        loop (the single-shot timer would never be restarted)."""
+        traceback.print_exc()
+        self.stop()
+        self.sig_step_error.emit(f"Simulation paused by an error: {exc}  (full traceback in the console)")
+
     def step(self):
         if self.registry.brain and not self.running:
-            self._tick()
+            try:
+                self._tick()
+            except Exception as exc:
+                self._on_step_error(exc)
+                return
             self._render_free_running_cameras()
             overhead_rgb = None
             if self.mujoco.view_3d and self.mujoco.engine is not None:
@@ -315,6 +328,12 @@ class SimController(QObject):
                                    overhead_rgb)
 
     def _loop(self):
+        try:
+            self._frame()
+        except Exception as exc:
+            self._on_step_error(exc)
+
+    def _frame(self):
         if not self.running:
             return
         self._osc_ctrl.refresh_mult_cache()

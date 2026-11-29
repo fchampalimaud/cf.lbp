@@ -43,6 +43,8 @@
   "networks/Tutorials/Buridan - InhibitionOfMutualInhibition.json",
   "networks/Tutorials/Buridan - MutualInhibition.json",
   "networks/Tutorials/Navigation - VectorBasedHoming.json",
+  "networks/Tutorials/Navigation.json",
+  "networks/Tutorials/NavigationNoPontine.json",
   "motifs/Collision.json",
   "brains/BrainARS.py",
   "brains/BrainBraitenberg.py",

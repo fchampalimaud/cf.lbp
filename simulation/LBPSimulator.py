@@ -227,6 +227,7 @@ class SimulatorApp(_UiBuilderMixin, _BrainMixin, _SessionMixin, _AgentsMixin,
         self._sim_ctrl.sig_frame_ready.connect(self._osc_ctrl.on_frame_ready)
         self._sim_ctrl.sig_tick_values.connect(self._osc_ctrl.on_tick_values)
         self._sim_ctrl.sig_run_finished.connect(self._on_loop_run_finished)
+        self._sim_ctrl.sig_step_error.connect(lambda msg: self._status_bar.showMessage(msg, 30000))
         self._refresh_agent_list()
 
         # App-wide (not window-scoped) so Up/Down works no matter which

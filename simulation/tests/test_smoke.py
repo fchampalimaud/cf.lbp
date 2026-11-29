@@ -1100,6 +1100,71 @@ def test_activation_panel_supports_sensors(qtbot):
 
 
 @pytest.mark.skipif(not _HAS_PYTEST_QT, reason='pytest-qt not installed')
+def test_layer_edit_changing_n_resizes_state(qtbot):
+    """Editing a layer's n in its properties dialog resizes its state, so the
+    running simulation keeps stepping. Regression: n changed but the state
+    buffers kept the old size, and the next step raised a size mismatch that
+    silently stopped the simulation loop until the app was restarted."""
+    from neurons import LeakyLayer, PulseLayer
+    from circuit_model import CircuitModel
+    from network_viz import NetworkVisualizerWindow
+
+    leaky = LeakyLayer(name='leaky', n=8, tau_rise=0.1, tau_decay=0.1)
+    pulse = PulseLayer(name='pulse', n=8)
+    circuit = CircuitModel(layers=[leaky, pulse])
+    win = NetworkVisualizerWindow(_FakeGui(circuit))
+    qtbot.addWidget(win)
+    win.build()
+
+    for layer in (leaky, pulse):
+        layer.step(torch.ones(8), 0.01)
+        win.dialogs._apply_layer_edit(layer, type(layer).param_defs(), {'n': 2},
+                                      layer.name, 0, None, None, [])
+        assert layer.n == 2
+        out = layer.step(torch.ones(2), 0.01)   # used to raise: tensor a (8) vs b (2)
+        assert out.shape == (2,)
+
+
+@pytest.mark.skipif(not _HAS_PYTEST_QT, reason='pytest-qt not installed')
+def test_ring_self_connection_arcs_are_clickable(qtbot):
+    """Clicking an arc between a ring layer's packed neurons selects the
+    self-connection, while clicking a neuron still selects the neuron.
+    Regression: node_at's fixed radius covered the whole ring, and clicks test
+    nodes before edges, so the self-connection could not be selected."""
+    from PySide6.QtCore import QPointF
+    from sensors import GradientSensor
+    from neurons import RingAttractorLayer
+    from circuit_model import CircuitModel, Connection
+    from network_viz import NetworkVisualizerWindow
+
+    ring = RingAttractorLayer(name='ring', n=8)
+    ring.layer = 1
+    conns = [Connection(src='s', tgt='ring', W=np.eye(8, dtype=np.float32)),
+             Connection(src='ring', tgt='ring', W=RingAttractorLayer.default_kernel(8))]
+    circuit = CircuitModel(sensors=[GradientSensor(name='s', n=8)], layers=[ring], connections=conns)
+    win = NetworkVisualizerWindow(_FakeGui(circuit))
+    qtbot.addWidget(win)
+    win.resize(1200, 800)
+    win.show()
+    win.build()
+    ed = win.editing
+
+    arcs = [it for it, sn, tn, *_ in win.renderer.drawn.edge_items_tagged
+            if sn.startswith('ring_') and tn.startswith('ring_')]
+    assert arcs
+    hits = []
+    for it in arcs:
+        xs, ys = it.getData()
+        pt = QPointF(float(xs[len(xs) // 2]), float(ys[len(ys) // 2]))
+        hits.append(ed.node_at(pt) is None and ed._edge_at(pt) == ('ring', 'ring'))
+    assert sum(hits) >= 0.8 * len(hits), f'only {sum(hits)}/{len(hits)} arc midpoints select the self-connection'
+
+    for i in range(8):
+        x, y = win._lay.positions[f'ring_{i}']
+        assert ed.node_at(QPointF(x, y)) == f'ring_{i}'
+
+
+@pytest.mark.skipif(not _HAS_PYTEST_QT, reason='pytest-qt not installed')
 def test_sensors_reorder_vertically_within_their_column(qtbot):
     """Dragging a sensor up or down in its own column reorders the column, like
     layers — a lateralized sensor moves as one entry (both halves). The order is
@@ -1517,6 +1582,78 @@ def test_loop_stop_at_time_ends_run_on_exact_step():
         assert ctrl.sim.time_index == expected_steps
         assert ctrl.sim.sim_time == pytest.approx(duration)
     assert finished == [True, True]
+
+
+@pytest.mark.skipif(
+    __import__('importlib').util.find_spec('mujoco') is None,
+    reason='mujoco not installed')
+def test_step_error_pauses_simulation_instead_of_killing_loop():
+    """An error inside a step pauses the sim and reports it (sig_step_error),
+    for a running frame and for a single Step; once the cause is gone, Run
+    works again without restarting. Regression: the error escaped the timer
+    slot, the loop never restarted, and the status stayed RUNNING."""
+    from sim_controller import SimController
+    from circuit_model import CircuitModel
+    from rigid_body import RigidBody
+    from world import World
+    from brain_base import BaseBrain
+    from sim_config import SimConfig
+
+    class _FakeArena:
+        def setup_sensors(self, *a, **k): pass
+        def sync_agents(self, *a, **k): pass
+        def sync_robot_items(self, *a, **k): pass
+
+    class _FakeOscCtrl:
+        channels = []
+        _osc_items = set()
+        channel_colors = {}
+        def reset_trace(self): pass
+        def update_osc(self): pass
+        def refresh_mult_cache(self): pass
+
+    class _FakeLogger:
+        def log(self, *a, **k): pass
+
+    class _Brain(BaseBrain):
+        broken = True
+        def setup(self): pass
+        def loop(self, *sensors):
+            if self.broken:
+                raise RuntimeError("layer 'x': size mismatch")
+            return 10.0, 10.0
+        def plots(self): return []
+
+    sim_cfg = SimConfig()
+    circuit = CircuitModel()
+    circuit.bodies = [RigidBody('root', 'root', sim_cfg.body_radius)]
+    ctrl = SimController(circuit, sim_cfg, World(sim_cfg), _FakeArena(), _FakeOscCtrl(), _FakeLogger(),
+                         get_trail_visible=lambda: False, get_motor_override=lambda: None)
+    agent = ctrl.registry.agents[0]
+    agent.brain = _Brain()
+    agent.brain.sensors, agent.brain.layers, agent.brain.connections = [], [], []
+    agent.circuit = circuit
+    ctrl.registry.brain = agent.brain
+    ok, err = ctrl.mujoco.start()
+    assert ok, err
+
+    errors, statuses = [], []
+    ctrl.sig_step_error.connect(errors.append)
+    ctrl.sig_status_changed.connect(lambda text, _c: statuses.append(text))
+
+    ctrl.running = True
+    ctrl._loop()
+    assert not ctrl.running and statuses[-1] == "⏸  PAUSED"
+    assert len(errors) == 1 and "layer 'x': size mismatch" in errors[0]
+
+    ctrl.step()
+    assert len(errors) == 2
+
+    agent.brain.broken = False
+    ctrl.running = True
+    ctrl._loop()
+    assert ctrl.running and ctrl.sim.time_index > 0 and len(errors) == 2
+    ctrl.stop()
 
 
 @pytest.mark.skipif(
@@ -2035,7 +2172,7 @@ def test_robot_mode_frame_returns_to_qt_quickly_simulation_unchanged():
             _emit_frame_ready=lambda rgb: None,
             sig_timing_updated=types.SimpleNamespace(emit=lambda s: None))
         t0 = time.perf_counter()
-        SimController._loop(fake)
+        SimController._frame(fake)
         return time.perf_counter() - t0, len(ticks)
 
     assert SimController.ROBOT_BURST_S <= 0.01
