@@ -315,9 +315,7 @@ Watch what happens when it gets there: the robot doesn't stop, but keeps **circl
 
 ## Going further
 
-Fuller versions of this pathway feed `CPU1` into additional `PFL2`, `DNa03` and `DNa02` stages before reaching the motors, rather than the direct `Steering`/`Fw` readout built above. Those stages come from *later* Drosophila connectome studies (Namiki et al. 2018; Rayshubskiy et al. 2020; Mussells Pires et al. 2024) layered on top of Stone et al.'s original 2017 bee model — Stone's own circuit really does stop at `CPU1 → motor` (via one amplifying layer and a constant forward drive), exactly as built above. Adding them is a good next exercise once this version works.
-
-An interactive explorer for the `CPU1` steering computation — sliders for the home-vector and heading cosine waves, live-updating output — lives in this repo's `analysis/vector_navigation/` folder (`cpu1_steering_interactive.py`) if you want to build intuition for Part 2 before wiring it up.
+Fuller versions of this pathway add further stages between `CPU1` and the motors, rather than the direct `Steering`/`Fw` readout built above. For a more complete account of how a head-direction signal becomes a goal-directed steering command, see Westeinde et al. (2024), *"Transforming a head direction signal into a goal-oriented steering command"*. Adding those stages is a good next exercise once this version works.
 
 ## What to try next
 
