@@ -2,7 +2,7 @@ PySide6>=6.5
 pyqtgraph>=0.13
 numpy>=1.24
 torch>=2.0
-mujoco>=3.0
+mujoco>=3.0,<4  # 4.x offscreen render is ~6x slower
 
 # Optional — in-app help renderer (falls back to system browser if absent)
 # PySide6-WebEngine>=6.5
