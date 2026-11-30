@@ -93,10 +93,15 @@ class _SessionMixin:
         self._btn_log_start = self._make_btn("● Record", C['danger'])
         self._btn_log_stop  = self._make_btn("■ Stop",   C['muted'])
         self._btn_log_stop.setEnabled(False)
-        self._btn_log_start.clicked.connect(self._logger_start)
+        self._btn_log_start.clicked.connect(lambda: self._logger_start())
         self._btn_log_stop.clicked.connect(self._logger_stop)
+        btn_log_folder = self._make_btn("📂", C['muted'])
+        btn_log_folder.setToolTip("Open logs folder")
+        btn_log_folder.setFixedWidth(32)
+        btn_log_folder.clicked.connect(self._open_logs_folder)
         hl.addWidget(self._btn_log_start)
         hl.addWidget(self._btn_log_stop)
+        hl.addWidget(btn_log_folder)
         vl.addWidget(row)
 
         viz_row = QWidget(); vzl = QHBoxLayout(viz_row); vzl.setContentsMargins(0, 0, 0, 0)
@@ -218,6 +223,16 @@ class _SessionMixin:
         self._btn_log_start.setEnabled(True)
         self._btn_log_stop.setEnabled(False)
         self._update_record_status()
+
+    def _open_logs_folder(self):
+        import sys, subprocess
+        path = data_paths.user_path('logs')
+        if sys.platform == 'win32':
+            os.startfile(path)
+        elif sys.platform == 'darwin':
+            subprocess.Popen(['open', str(path)])
+        else:
+            subprocess.Popen(['xdg-open', str(path)])
 
     # ── Loop ──────────────────────────────────────────────────────────────────
 
