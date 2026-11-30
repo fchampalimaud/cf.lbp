@@ -242,6 +242,7 @@ class MuJoCoEngine:
 
         lines = [
             f'<mujoco model="braitenberg3d">',
+            f'  <size memory="128M"/>',
             f'  <option gravity="0 0 0" integrator="Euler" timestep="{dt:.4f}"/>',
             f'  <visual>',
             f'    <headlight diffuse="0.6 0.6 0.6" ambient="0.4 0.4 0.4" specular="0 0 0"/>',
