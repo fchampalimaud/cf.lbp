@@ -153,3 +153,61 @@ so updates can't touch it. Session tab → **My files** shows the folder, opens 
 somewhere else. The sessions and networks that ship with the simulator (Tutorials, Demos, Default)
 are marked 🔒 and are read-only; saving one writes your own copy. If you used the simulator before
 this folder existed, your files are moved there automatically the first time a new version starts.
+
+---
+
+## Troubleshooting
+
+### macOS — Apple Silicon (M-chip) with conda
+
+If you installed the simulator into a conda environment and see this error at launch:
+
+```
+ImportError: You are running an x86_64 build of Python on an Apple Silicon machine.
+This is not supported by MuJoCo.
+```
+
+your conda environment was created for Intel/x86_64 and is running under Rosetta. MuJoCo requires a **native arm64 Python**. Fix:
+
+**1. Confirm the hardware and the problem**
+
+```bash
+sysctl -n hw.optional.arm64             # prints 1 → Apple Silicon hardware
+python -c "import platform; print(platform.machine())"  # x86_64 → wrong env
+```
+
+**2. Rebuild the env as native arm64**
+
+```bash
+conda deactivate
+conda env remove -n LittleBrain -y
+CONDA_SUBDIR=osx-arm64 conda create -n LittleBrain python=3.11 -y
+conda activate LittleBrain
+conda config --env --set subdir osx-arm64
+python -c "import platform; print(platform.machine())"  # must now print: arm64
+```
+
+Do not continue until that prints `arm64`.
+
+**3. Install runtime dependencies**
+
+```bash
+pip install --only-binary=:all: "PySide6>=6.5" "pyqtgraph>=0.13" "numpy>=1.24" "torch>=2.0" "mujoco>=3.0,<4"
+```
+
+The `--only-binary=:all:` flag prevents pip from trying to compile anything from source (the
+most common cause of install failures on Apple Silicon). `libcst` and `pytest` from the
+repository's full `requirements.txt` are developer-only tools — skip them when just running the
+simulator.
+
+**4. Verify and launch**
+
+```bash
+python -c "import platform, mujoco, torch; print(platform.machine(), mujoco.__version__, torch.__version__)"
+# arm64 3.x 2.x
+
+python LBPSimulator.py
+```
+
+**If the env still prints x86_64 after step 2**, your base Anaconda cannot build arm64 envs.
+Install [Miniforge (arm64)](https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-arm64.sh) once, open a new terminal, then redo steps 2–4 with the Miniforge `conda`.
