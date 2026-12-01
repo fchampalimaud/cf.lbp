@@ -7,6 +7,8 @@ client, real-robot I/O) is the caller's job — in the app that is
 SimController; headless runs use it directly (see headless.py).
 """
 
+import math
+
 from sim_engine import step_agents, free_running_cameras
 from sim_constants import agent_display_color
 
@@ -129,8 +131,8 @@ class Simulation:
                 agent.bot_pos[:] = list(agent.init_pos)
             else:
                 offset_x = i * 0.5 if i > 0 else 0.0
-                agent.bot_pos[:] = [self.sim_cfg.init_x + offset_x, self.sim_cfg.init_y, 0.0]
-            agent.bot_pos[2] = self.sim_cfg.init_theta
+                agent.bot_pos[:] = [self.sim_cfg.init_x + offset_x, self.sim_cfg.init_y,
+                                    math.radians(self.sim_cfg.init_theta)]
             agent.trail_xy.clear()
             for joint in agent.circuit.joints:
                 joint.angle = 0.0

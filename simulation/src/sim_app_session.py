@@ -1,4 +1,5 @@
 import os
+import math
 import glob
 import datetime
 from collections import deque
@@ -706,17 +707,8 @@ class _SessionMixin:
             # Model half (shared with headless runs), then sync the widgets to it.
             apply_session_world(d, self.world, self.sim_cfg)
 
-            p_meta = self.sim_cfg.get_param_metadata()
             for k in d.get("sim_params", {}):
-                if k in self._phys_widgets and k in p_meta:
-                    v = getattr(self.sim_cfg, k)
-                    p = p_meta[k]
-                    w = self._phys_widgets[k]
-                    slider = w[0] if isinstance(w, tuple) else w
-                    is_int = isinstance(v, int) and p.step >= 1
-                    slider.setValue(int(v) if is_int else int((v - p.min) / p.step))
-                    if isinstance(w, tuple):
-                        w[1].setText(f"{v:.4g}")
+                self._set_phys_widget(k)
 
             if "arena_round" in d:
                 self._arena_round_rb.setChecked(self.world.arena_round)
@@ -738,6 +730,7 @@ class _SessionMixin:
                 if mod_name in self.brain_files:
                     self.load_brain(mod_name, external_params=b_params)
             self._resolve_mounted_patches()
+            self._sync_start_pose_from_agent()
 
             self._osc_ctrl.apply_multipliers_from_json(d.get("plot_multipliers", {}))
 
@@ -776,6 +769,36 @@ class _SessionMixin:
             print(f"Session Restored: {selected}")
         except Exception as e:
             print(f"Load Error: {e}")
+
+    def _set_phys_widget(self, k):
+        """Show sim_cfg.<k> in its Physics-tab widget without firing its change
+        handler — the slider grid would otherwise round the value it writes back."""
+        if k not in getattr(self, '_phys_widgets', {}):
+            return
+        p = self.sim_cfg.get_param_metadata().get(k)
+        if p is None:
+            return
+        v = getattr(self.sim_cfg, k)
+        w = self._phys_widgets[k]
+        slider = w[0] if isinstance(w, tuple) else w
+        is_int = isinstance(v, int) and p.step >= 1
+        slider.blockSignals(True)
+        slider.setValue(int(v) if is_int else round((v - p.min) / p.step))
+        slider.blockSignals(False)
+        if isinstance(w, tuple):
+            w[1].setText(f"{v:.4g}")
+
+    def _sync_start_pose_from_agent(self):
+        """Physics-tab init_x/y/theta show the selected agent's Reset pose."""
+        agent = self._sim_ctrl.registry.agent
+        if agent is None or agent.init_pos is None:
+            return
+        x, y, th = agent.init_pos
+        self.sim_cfg.init_x     = float(x)
+        self.sim_cfg.init_y     = float(y)
+        self.sim_cfg.init_theta = math.degrees(th)
+        for k in ('init_x', 'init_y', 'init_theta'):
+            self._set_phys_widget(k)
 
     def _load_session_agents(self, saved_agents):
         """Reconstruct multiagent groups from a saved 'agents' array."""

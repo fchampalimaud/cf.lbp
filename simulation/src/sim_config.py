@@ -21,7 +21,7 @@ class SimConfig(BaseConfig):
     sense_radius = Param(1.0,  0.1,   10.0, step=0.05,  desc="Sensor ray length (m)")
     init_x       = Param(0.0, -10.0,  10.0, step=0.1,   desc="Robot start X position")
     init_y       = Param(0.0, -10.0,  10.0, step=0.1,   desc="Robot start Y position")
-    init_theta   = Param(0.0, -3.14159, 3.14159, step=0.05, desc="Robot start heading (rad)")
+    init_theta   = Param(0.0, -180.0, 180.0, step=1.0,  desc="Robot start heading (deg)")
     stim_radius  = Param(0.5,  0.1,   5.0,  step=0.05,  desc="Radius of new stimulus patches")
     body_radius  = Param(0.2,  0.05,  1.0,  step=0.01,  desc="Robot body radius (m)")
     grid_size    = Param(0.2,  0.05,  2.0,  step=0.01,  desc="Move-snap grid spacing (m, Shift-drag)")

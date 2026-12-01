@@ -248,6 +248,7 @@ class _AgentsMixin:
         registry.select_agent(agent_id)          # the arena highlight follows
         if hasattr(self, '_editor'):
             self._editor._bot_pos = registry.bot_pos
+        self._sync_start_pose_from_agent()
         group_id = registry.group_of_agent(agent_id)
         group = registry.get_group(group_id) if group_id is not None else None
         groups = registry.groups_ordered()

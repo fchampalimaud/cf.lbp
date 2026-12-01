@@ -317,7 +317,7 @@ Holds knobs global to a session: timestep `dt`, arena size, robot body radius, m
 | `motor_gain` | 1.0 | Motor speed multiplier |
 | `body_radius` | 0.2 m | Robot body radius |
 | `sense_radius` | 1.0 m | Sensor ray length |
-| `init_x`, `init_y` | 0, 0 | Robot start position |
+| `init_x`, `init_y`, `init_theta` | 0, 0, 0° | Selected agent's Reset pose (position, heading in degrees) |
 | `stim_radius` | 0.5 m | Radius of new gradient patches |
 | `toggle_stim` | on | Show / hide stimulus patches |
 | `fixate_robot` | off | Freeze robot position |

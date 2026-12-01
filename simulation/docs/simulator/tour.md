@@ -74,7 +74,7 @@ Next to **?** is **↻**, shown only in a copy installed from the public reposit
 
 One row per group of agents. The **Brain** column shows what the group runs: the code brain's name, or **⬡ file.json** for a network.
 
-**Positioning agents** — new agents line up automatically from the Physics tab's `init_x`/`init_y` (one `0.5` to the right of the previous one). To place an agent anywhere else, drag its disc in the arena (as you would a gradient patch): wherever you drop it becomes that agent's own Reset position from then on, independent of the others and of `init_x`/`init_y` — useful for setting up a fixed formation (e.g. several agents positioned to follow one leader). Saved in the session, so it's restored on reload.
+**Positioning agents** — new agents line up automatically from the Physics tab's `init_x`/`init_y` (one `0.5` to the right of the previous one). To place an agent anywhere else, drag its disc in the arena (as you would a gradient patch): wherever you drop it becomes that agent's own Reset position from then on, independent of the others. The Physics tab's `init_x`/`init_y`/`init_theta` (heading, degrees) always show the selected agent's Reset pose: editing them moves that pose, so the next Reset uses the new values — useful for setting up a fixed formation (e.g. several agents positioned to follow one leader). Saved in the session, so it's restored on reload.
 
 ### Code brain / Network { #brain-mode }
 

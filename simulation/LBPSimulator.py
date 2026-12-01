@@ -1,5 +1,6 @@
 import sys
 import os
+import math
 import time
 
 _splash = None  # replaced by _Splash instance when running as __main__
@@ -254,6 +255,7 @@ class SimulatorApp(_UiBuilderMixin, _BrainMixin, _SessionMixin, _AgentsMixin,
             bot_pos        = self._sim_ctrl.registry.bot_pos,
             setup_world_cb = self._setup_world,
             get_agents     = lambda: self._sim_ctrl.registry.agents,
+            on_robot_placed = self._sync_start_pose_from_agent,
         )
 
         # ── Connect arena signals to editor ──────────────────────────────────
@@ -311,6 +313,11 @@ class SimulatorApp(_UiBuilderMixin, _BrainMixin, _SessionMixin, _AgentsMixin,
 
     def _on_sim_param(self, key, val):
         setattr(self.sim_cfg, key, val)
+        if key in ('init_x', 'init_y', 'init_theta'):
+            agent = self._sim_ctrl.registry.agent
+            if agent is not None:
+                agent.init_pos = [self.sim_cfg.init_x, self.sim_cfg.init_y,
+                                  math.radians(self.sim_cfg.init_theta)]
         if key == 'dt':
             self._report_fast_taus()
         if key in ['arena_scale', 'stim_radius', 'body_radius', 'toggle_stim']:

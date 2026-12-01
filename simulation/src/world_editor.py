@@ -27,15 +27,18 @@ class WorldEditor:
     arena          : ArenaWidget  — called for ghost/preview graphics
     bot_pos        : list[float]  — [x, y, theta], mutated during robot drag
     setup_world_cb : callable(rebuild=True)  — called after any world change
+    on_robot_placed: callable()  — called after a robot drag/rotate pins a new init_pos
     """
 
-    def __init__(self, world, sim_cfg, arena, bot_pos, setup_world_cb, get_agents=None):
+    def __init__(self, world, sim_cfg, arena, bot_pos, setup_world_cb, get_agents=None,
+                 on_robot_placed=None):
         self._world       = world
         self._sim_cfg     = sim_cfg
         self._arena       = arena
         self._bot_pos     = bot_pos
         self._setup_world = setup_world_cb
         self._get_agents  = get_agents   # callable() → list[RobotAgent] | None
+        self._on_robot_placed = on_robot_placed or (lambda: None)
 
         self.draw_mode              = 'move'
         self.gradient_color         = GRADIENT_COLORS[0][2]
@@ -372,6 +375,7 @@ class WorldEditor:
                     # Pin the drop as this agent's own Reset position — otherwise
                     # the next Reset would snap it back to the auto-spacing slot.
                     item.init_pos = list(item.bot_pos)
+                    self._on_robot_placed()
                 self._setup_world(rebuild=True)
             self._drag_item = (None, None)
 
@@ -387,6 +391,7 @@ class WorldEditor:
             kind, item = self._drag_item
             if kind == 'robot' and hasattr(item, 'bot_pos'):
                 item.init_pos = list(item.bot_pos)
+                self._on_robot_placed()
                 self._setup_world(rebuild=True)
             self._drag_item = (None, None)
 
