@@ -8,16 +8,16 @@ Download one file and run it — no git, no manual Python install.
 
 === "Windows"
 
-    [Download lbp_install_v0.24.2.bat](assets/downloads/lbp_install_v0.24.2.bat){ .md-button download="lbp_install_v0.24.2.bat" }
+    [Download lbp_install_v0.25.2.bat](assets/downloads/lbp_install_v0.25.2.bat){ .md-button download="lbp_install_v0.25.2.bat" }
 
     Save it anywhere and double-click it.
 
 === "macOS / Linux"
 
-    [Download lbp_install_v0.24.2.sh](assets/downloads/lbp_install_v0.24.2.sh){ .md-button download="lbp_install_v0.24.2.sh" }
+    [Download lbp_install_v0.25.2.sh](assets/downloads/lbp_install_v0.25.2.sh){ .md-button download="lbp_install_v0.25.2.sh" }
 
     ```bash
-    bash lbp_install_v0.24.2.sh
+    bash lbp_install_v0.25.2.sh
     ```
 
 First run downloads the simulator and installs everything it needs (including Python itself) into
