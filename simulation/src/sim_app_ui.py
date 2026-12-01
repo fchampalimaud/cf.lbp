@@ -462,7 +462,7 @@ class _UiBuilderMixin:
         gb, vl = self._panel.add_group("Physics", panel_vl)
         self._phys_widgets = {}
         phys_params = ['dt', 'motor_gain', 'body_radius', 'grid_size', 'arena_scale',
-                       'sense_radius', 'init_x', 'init_y']
+                       'sense_radius', 'init_x', 'init_y', 'init_theta']
         meta = self.sim_cfg.get_param_metadata()
         for k in phys_params:
             if k not in meta:
