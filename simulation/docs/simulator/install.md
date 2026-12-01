@@ -6,18 +6,18 @@ No git, no terminal commands to remember — just one file.
 
 === "Windows"
 
-    [Download lbp_install_v0.25.2.bat](../assets/downloads/lbp_install_v0.25.2.bat){ .md-button download="lbp_install_v0.25.2.bat" }
+    [Download lbp_install_v0.25.3.bat](../assets/downloads/lbp_install_v0.25.3.bat){ .md-button download="lbp_install_v0.25.3.bat" }
 
     Save it anywhere and double-click it.
 
 === "macOS / Linux"
 
-    [Download lbp_install_v0.25.2.sh](../assets/downloads/lbp_install_v0.25.2.sh){ .md-button download="lbp_install_v0.25.2.sh" }
+    [Download lbp_install_v0.25.3.sh](../assets/downloads/lbp_install_v0.25.3.sh){ .md-button download="lbp_install_v0.25.3.sh" }
 
     Downloaded files aren't executable by default, so open a terminal where you saved it and run:
 
     ```bash
-    bash lbp_install_v0.25.2.sh
+    bash lbp_install_v0.25.3.sh
     ```
 
 First run downloads the simulator (no git required), installs [uv](https://docs.astral.sh/uv/) if
@@ -211,3 +211,22 @@ python LBPSimulator.py
 
 **If the env still prints x86_64 after step 2**, your base Anaconda cannot build arm64 envs.
 Install [Miniforge (arm64)](https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-arm64.sh) once, open a new terminal, then redo steps 2–4 with the Miniforge `conda`.
+
+### Collision sensors fire with nothing touching
+
+Turn on collision logging and launch from a terminal. The terminal then prints, for each
+sector, what the sensor touches, where, and how deep:
+
+```bat
+:: Windows (cmd), in the app folder
+set LBP_DEBUG_COLLISION=1
+start.bat
+```
+
+```bash
+# macOS / Linux, in the app folder
+LBP_DEBUG_COLLISION=1 ./start.sh
+```
+
+Reproduce the problem, then copy the `[collision-debug]` lines from the terminal into your bug
+report.
