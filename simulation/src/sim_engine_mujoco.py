@@ -19,8 +19,8 @@ contacts every tick for physics regardless — see TODO.md Performance) and
 behaviorally exact, including multiple sectors firing at once from one
 touching object, since MuJoCo's own collision engine (not an approximation
 of it) determines whether each sector's geometry actually overlaps
-something. These geoms carry gap >> margin so they never contribute
-physical force — see _SENSOR_GEOM_GAP. Whenever a CollisionSensor's
+something. These geoms carry gap > margin so they never contribute
+physical force — see _sensor_geom_gap. Whenever a CollisionSensor's
 geometry-relevant params change, the model must be rebuilt (see
 SimulatorApp._rebuild_channels' signature-diffing gate) for the new
 geometry to take effect — sensor readings otherwise keep using whatever
@@ -82,17 +82,16 @@ def _hex_to_rgb(color):
     h = color.lstrip('#')
     return tuple(int(h[k:k + 2], 16) / 255.0 for k in (0, 2, 4))
 
-# Per-sector CollisionSensor geoms carry margin=0 (detect only genuine overlap
-# — no lookahead trick needed here, since a lookahead sensor's geom is simply
-# built at the lookahead radius directly) and gap >> margin, which (per
-# MuJoCo's contact semantics: active iff dist < margin - gap) keeps them
-# permanently non-physical regardless of penetration depth — verified
-# empirically (constraint force is exactly zero at gap=5.0 for a body
-# penetrating 0.2m; see _scratch/ during development). 100.0 is generously
-# larger than any realistic penetration depth at this sim's scale. Some MuJoCo
-# versions also report non-overlapping pairs within the gap (dist > 0), so
-# sample_collision_sensors counts only dist < 0 as a hit.
-_SENSOR_GEOM_GAP = 100.0
+# Per-sector CollisionSensor geoms carry margin=0 (detect only genuine overlap)
+# and a gap larger than their deepest possible overlap, which (MuJoCo: a contact
+# is active iff dist < margin - gap) keeps them non-physical. The gap must stay
+# small: newer MuJoCo (seen in 3.17) also lists every non-overlapping pair within
+# the gap, and a 100 m gap made each step ~30x slower — see _sensor_geom_gap.
+def _sensor_geom_gap(r_sensor: float, body_radius: float) -> float:
+    # The shell keeps the robot centre ~body_radius from any surface, so a sector
+    # overlaps by at most r_sensor - body_radius (twice that against another
+    # robot's sector); body_radius on top is the safety margin.
+    return 2.0 * max(0.0, r_sensor - body_radius) + body_radius
 
 # Radial half-thickness of each sector geom. Kept small and specifically
 # separate from _WALL_T (which is sized for visible wall thickness, not
@@ -412,7 +411,7 @@ class MuJoCoEngine:
                                 f' pos="{cx:.4f} {cy:.4f} {_ROBOT_H:.4f}"'
                                 f' size="{sub_half:.4f} {thickness:.4f} {_ROBOT_H:.4f}"'
                                 f' euler="0 0 {ang_deg:.2f}" rgba="1 1 0 0.3"'
-                                f' margin="0" gap="{_SENSOR_GEOM_GAP}"'
+                                f' margin="0" gap="{_sensor_geom_gap(r_sensor, br):.4f}"'
                                 f' contype="1" conaffinity="1"/>'
                             )
                 lines.append(f'      </body>')
