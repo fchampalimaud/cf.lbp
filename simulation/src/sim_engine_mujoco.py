@@ -89,7 +89,9 @@ def _hex_to_rgb(color):
 # permanently non-physical regardless of penetration depth — verified
 # empirically (constraint force is exactly zero at gap=5.0 for a body
 # penetrating 0.2m; see _scratch/ during development). 100.0 is generously
-# larger than any realistic penetration depth at this sim's scale.
+# larger than any realistic penetration depth at this sim's scale. Some MuJoCo
+# versions also report non-overlapping pairs within the gap (dist > 0), so
+# sample_collision_sensors counts only dist < 0 as a hit.
 _SENSOR_GEOM_GAP = 100.0
 
 # Radial half-thickness of each sector geom. Kept small and specifically
@@ -764,10 +766,13 @@ class MuJoCoEngine:
             debug_contacts = [] if _DEBUG_COLLISION else None
             for i in range(self.data.ncon):
                 c = self.data.contact[i]
-                touched_geoms.add(c.geom1)
-                touched_geoms.add(c.geom2)
-                if debug_contacts is not None:
-                    debug_contacts.append((c.geom1, c.geom2, float(c.dist)))
+                # Newer MuJoCo (seen in 3.17) also lists pairs within `gap` that don't
+                # overlap; only genuine overlap counts as a hit.
+                if c.dist < 0.0:
+                    touched_geoms.add(c.geom1)
+                    touched_geoms.add(c.geom2)
+                    if debug_contacts is not None:
+                        debug_contacts.append((c.geom1, c.geom2, float(c.dist)))
             robot_xy = None
             if debug_contacts is not None and agent_idx < len(self._robot_body_ids):
                 robot_xy = self.data.xpos[self._robot_body_ids[agent_idx]][:2].copy()
