@@ -1,0 +1,3062 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Build and run neural-circuit behaviours on a simulated robot">
+      
+      
+      
+      
+        <link rel="prev" href="../buridans-world/">
+      
+      
+        <link rel="next" href="../hunger-and-satiety/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Vector-Based Homing - Little Brain Project Simulator</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#vector-based-homing-path-integration-and-steering" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Little Brain Project Simulator" class="md-header__button md-logo" aria-label="Little Brain Project Simulator" data-md-component="logo">
+      
+  <img src="../../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Little Brain Project Simulator
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Vector-Based Homing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../.." class="md-tabs__link">
+          
+  
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../first-braitenberg/" class="md-tabs__link">
+          
+  
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../creating-worlds/" class="md-tabs__link">
+          
+  
+  
+  Deployment Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../coding-brains/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Coding Brains
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../wiring-brains/" class="md-tabs__link">
+          
+  
+  
+  Wiring Brains
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../headless/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Headless Runs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  
+  Developer
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../real-robot/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Real Robot
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Little Brain Project Simulator" class="md-nav__button md-logo" aria-label="Little Brain Project Simulator" data-md-component="logo">
+      
+  <img src="../../../assets/logo.svg" alt="logo">
+
+    </a>
+    Little Brain Project Simulator
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-braitenberg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Braitenberg Vehicle II
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../second-braitenberg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Braitenberg Vehicle III
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../buridans-world/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surviving in Buridan's World
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector-Based Homing
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector-Based Homing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#background-why-a-population-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Background — why a population code?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-path-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Path integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Path integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-the-compass-tl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — The compass (TL)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-clean-the-bump-into-a-true-sinusoid-cl1-tb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Clean the bump into a true sinusoid (CL1, TB)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-speed-from-the-wheels-wheels-tn2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Speed, from the wheels (Wheels, TN2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-gate-speed-by-heading-tbgate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Gate speed by heading (TBGate)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-integrate-into-a-home-vector-cpu4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5 — Integrate into a home vector (CPU4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-6-watch-it-work-drive-manually-watch-cpu4-fill-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 6 — Watch it work: drive manually, watch CPU4 fill up
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-homing-reading-the-vector-back-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Homing: reading the vector back out
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — Homing: reading the vector back out">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-7-the-pontine-cells-p" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 7 — The pontine cells (P)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-8-compare-to-current-heading-cpu1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 8 — Compare to current heading (CPU1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-9-read-it-out-steering-fw-motor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 9 — Read it out (Steering, Fw, motor)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-10-test-it-drive-out-let-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 10 — Test it: drive out, let go
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-11-add-noise-and-test-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 11 — Add noise, and test again
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going further
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-to-try-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to try next
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hunger-and-satiety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Belly Rules the Nose - Neuromodulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../creating-worlds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating Worlds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oscilloscope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watching the Brain While You Drive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A World with Many Vehicles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vehicle3-on-robot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Circuits Driving a Real Robot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vision-braitenberg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Braitenberg Vehicles with Vision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../log-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysing a Logged Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../coding-brains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coding Brains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wiring Brains
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Wiring Brains
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wiring-brains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensor types
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sensor types
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/gradient/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GradientSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/color/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ColorSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/collision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CollisionSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DistanceSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/interoceptive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    InteroceptiveSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/proprioceptive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProprioceptiveSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/whisker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/skycompass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SkyCompassSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/graycamera/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GrayCameraSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensors/rgbcamera/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RGBCameraSensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neuron types
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Neuron types
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/sum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SumLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/motor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MotorLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConstantLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/leaky/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LeakyLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/product/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProductLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/adaptive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AdaptiveLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/pulse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PulseLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/sine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/ring_attractor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RingAttractorLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/conv2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conv2dLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/leaky2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leaky2dLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/reichardt2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reichardt2dLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/td/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TDLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/delta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DeltaLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/three_factor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ThreeFactorLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/snapshot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SnapshotLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layers/matsuoka/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MatsuokaLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../neuromodulators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neuromodulators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../headless/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headless Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Class Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unit Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../real-robot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real Robot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#background-why-a-population-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Background — why a population code?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-path-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Path integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Path integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-the-compass-tl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — The compass (TL)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-clean-the-bump-into-a-true-sinusoid-cl1-tb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Clean the bump into a true sinusoid (CL1, TB)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-speed-from-the-wheels-wheels-tn2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Speed, from the wheels (Wheels, TN2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-gate-speed-by-heading-tbgate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Gate speed by heading (TBGate)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-integrate-into-a-home-vector-cpu4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5 — Integrate into a home vector (CPU4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-6-watch-it-work-drive-manually-watch-cpu4-fill-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 6 — Watch it work: drive manually, watch CPU4 fill up
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-homing-reading-the-vector-back-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Homing: reading the vector back out
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — Homing: reading the vector back out">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-7-the-pontine-cells-p" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 7 — The pontine cells (P)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-8-compare-to-current-heading-cpu1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 8 — Compare to current heading (CPU1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-9-read-it-out-steering-fw-motor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 9 — Read it out (Steering, Fw, motor)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-10-test-it-drive-out-let-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 10 — Test it: drive out, let go
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-11-add-noise-and-test-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 11 — Add noise, and test again
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going further
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-to-try-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to try next
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="vector-based-homing-path-integration-and-steering">Vector-Based Homing: Path Integration and Steering</h1>
+<p>This tutorial builds the compass half of an insect-style <strong>path integration</strong> circuit — the mechanism desert ants and bees use to walk home in a straight line after a long, winding foraging trip, without retracing their steps. 
+The circuit is based on Stone et al. (2017), <em>"An Anatomically Constrained Model for Path Integration in the Bee Brain"</em>, simplified down to the compass-only pathway (no optic-flow speed input — this version reads speed from the wheels instead).</p>
+<p><strong>What you will build</strong></p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Path integration</td>
+<td>Combine a compass heading and a wheel-speed signal into a running "home vector" memory</td>
+</tr>
+<tr>
+<td>2. Homing</td>
+<td>Compare that memory against current heading to produce a left/right steering signal</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="background-why-a-population-code">Background — why a population code?</h2>
+<p>A heading can be represented three ways: as <code>(x, y)</code> coordinates, as <code>(distance, angle)</code>, or as the amplitude and phase of a single cosine wave. All three are mathematically equivalent — but only the third is biologically realistic, because real neurons can't fire negative, so no single cell can <em>be</em> a signed cosine. Instead, the brain spreads it across a <strong>ring of cells</strong>, each tuned to a different preferred direction, each individually a clipped (half-wave-rectified) cosine. Added together, population-coded directions still add, subtract, and integrate as if they <em>were</em> cosines — which is exactly what this circuit relies on at every stage.</p>
+<p>The ring in this network has <strong>8 cells</strong>, each one 45° apart.</p>
+<hr />
+<h2 id="part-1-path-integration">Part 1 — Path integration</h2>
+<h3 id="step-1-the-compass-tl">Step 1 — The compass (<code>TL</code>)</h3>
+<p>Add a <strong>SkyCompassSensor</strong> named <code>TL</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td>1.0</td>
+</tr>
+<tr>
+<td><code>bias</code></td>
+<td>0.0</td>
+</tr>
+<tr>
+<td><code>phase</code></td>
+<td>0.0</td>
+</tr>
+<tr>
+<td><code>activation</code></td>
+<td><code>relu</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each of the 8 <code>TL</code> neurons outputs <code>relu(cos(heading − sun_dir − k·45°))</code> — a half-wave-rectified cosine bump, zero for any direction more than 90° from current heading. This is the compass's raw signal: clean, but clipped to flat zero over half the ring.</p>
+<div class="admonition note">
+<p class="admonition-title">Ring neurons ≠ ring attractor</p>
+<p>Don't confuse this with the biological "ring neurons" (ER neurons) of the ellipsoid body — those are a separate, visual-input cell type. <code>TL</code> here plays the role of <strong>E-PG/CL1</strong>, the actual compass-bump population.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Try it out</p>
+<p>Right-click <code>TL</code> in the network window and choose <strong>Add to activation panel</strong>, then switch on <a href="../../tour/#manual-mode">⌨ Manual</a> and turn the robot in place with <code>A</code> / <code>D</code>. The bump of activity travels around the 8 neurons as the heading changes, completing one lap per full turn. Driving straight with <code>W</code> leaves it where it is: the compass reads heading only, not position.</p>
+<p>To see what the compass is reading, tick <strong>Polarization field</strong> in the <a href="../../tour/#world-tab">World tab</a>. This only draws the sky's polarization pattern in the arena; the compass reads it whether or not it's shown. With the robot standing still, press <strong>↕</strong> next to it and drag to rotate the sky: the bump shifts just as if the robot had turned.</p>
+</div>
+<h3 id="step-2-clean-the-bump-into-a-true-sinusoid-cl1-tb">Step 2 — Clean the bump into a true sinusoid (<code>CL1</code>, <code>TB</code>)</h3>
+<p>Add a <strong>RingAttractorLayer</strong> named <code>CL1</code> (<code>n=8</code>, <code>tau_rise=0.1</code>, <code>tau_decay=0.1</code>, <code>activation=relu</code>, <code>bias=0.0</code>). Connect <code>TL → CL1</code> with the <strong>One-to-one</strong> preset (Amplitude <code>1.0</code>, Offset <code>0</code>) — a straight identity relay.</p>
+<p>Adding a RingAttractorLayer automatically creates its <strong>self-connection</strong> (<code>CL1 → CL1</code>) with a default kernel, so there's nothing to set up. Every weight is zero or negative, and the strongest inhibition goes to cells two steps away:</p>
+<table>
+<thead>
+<tr>
+<th>Distance around the ring</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weight</td>
+<td>0</td>
+<td>−0.03</td>
+<td>−0.77</td>
+<td>−0.44</td>
+<td>−0.17</td>
+</tr>
+</tbody>
+</table>
+<p>That inhibition sharpens the bump arriving from <code>TL</code> instead of letting the ring fire uniformly. <code>CL1</code> has no tonic drive (<code>bias = 0</code>), so it doesn't hold a bump on its own: it only shapes what <code>TL</code> sends it. To tune the kernel, see the <a href="../../layers/ring_attractor/">RingAttractorLayer</a> reference.</p>
+<div class="admonition info">
+<p class="admonition-title">Why clean it up at all?</p>
+<p><code>TL</code>'s own output is already clipped to zero over half the ring, and a competitive ring attractor's bump is narrow and sharp — neither is a smooth, never-zero sinusoid. The next step needs one.</p>
+</div>
+<p>Now add a <strong>LeakyLayer</strong> named <code>TB</code> (<code>n=8</code>, <code>tau_rise=0.1</code>, <code>tau_decay=0.1</code>, <code>bias=1.5</code>, <code>activation=relu</code>, <code>scale=0.333333</code>). Connect <code>CL1 → TB</code> with the <strong>Cosine</strong> preset:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Amplitude</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Phase₀</td>
+<td>0°</td>
+</tr>
+<tr>
+<td>Phase step</td>
+<td>45°</td>
+</tr>
+<tr>
+<td>Bias</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>This makes every <code>TB</code> cell a weighted sum of <strong>all eight</strong> <code>CL1</code> cells, <code>W[i,j] = cos((i−j)·45°)</code> — a circulant cosine kernel. Mathematically, that's a discrete Fourier filter: it keeps only the ring's fundamental (one-bump-per-revolution) component and discards everything else, reconstructing a smooth sinusoid from whatever shape <code>CL1</code>'s bump actually has.</p>
+<p><code>TB</code>'s own <code>bias=1.5</code> and <code>scale=0.333333</code> then shift that sinusoid so it never touches zero: <code>1.5 × 0.333333 = 0.5</code> exactly, so <code>TB</code> oscillates in a band centred on 0.5 (roughly <code>[0.17, 0.83]</code>), always positive. That matters downstream, because the next step multiplies <code>TB</code> by a speed signal — and a signal that still hit zero at some directions would zero out speed in those directions too.</p>
+<div class="admonition tip">
+<p class="admonition-title">Try it out: compare <code>TL</code>, <code>CL1</code> and <code>TB</code></p>
+<p>Right-click <code>TL</code>, <code>CL1</code> and <code>TB</code> in turn and choose <strong>Add to activation panel</strong>, so the three bar charts sit one above the other. Press <strong>▶ Run</strong>, switch on <a href="../../tour/#manual-mode">⌨ Manual</a> and turn the robot slowly in place with <code>A</code> / <code>D</code>. All three bumps travel around the ring together, but each has a different shape:</p>
+<ul>
+<li><strong><code>TL</code></strong> — the raw compass: a wide bump over three or four cells, with the cells on the opposite side of the ring at zero.</li>
+<li><strong><code>CL1</code></strong> — the same bump made narrower: the inhibition between cells silences its flanks, leaving only the one or two cells closest to the heading active.</li>
+<li><strong><code>TB</code></strong> — a smooth cosine spread over the whole ring, peaking where <code>CL1</code> peaks and falling off gradually on both sides.</li>
+</ul>
+<p>Stop turning and drive straight with <code>W</code>: none of the three changes, because they all encode heading, not position or speed.</p>
+</div>
+<h3 id="step-3-speed-from-the-wheels-wheels-tn2">Step 3 — Speed, from the wheels (<code>Wheels</code>, <code>TN2</code>)</h3>
+<p>Add a <strong>ProprioceptiveSensor</strong> named <code>Wheels</code> reading the <code>motor</code> joint (<code>use_velocity=false</code>, <code>scale=1.0</code>, <code>bias=0.0</code>, <code>activation=linear</code>) — this is the stand-in for the bee's optic-flow speed signal; a wheeled robot reads wheel rotation instead, which is really closer to a desert ant's <em>leg-based</em> stride integrator than to the original bee's visual odometer.</p>
+<p>Add a <strong>LeakyLayer</strong> named <code>TN2</code> (<code>n=2</code>, <code>tau_rise=0.1</code>, <code>tau_decay=0.1</code>, <code>bias=0.0</code>, <code>activation=relu</code>). Connect <code>Wheels → TN2</code> with a <strong>Manual</strong> matrix where every entry is <code>0.005</code>:</p>
+<div class="arithmatex">\[
+W = \begin{pmatrix} 0.005 &amp; 0.005 \\ 0.005 &amp; 0.005 \end{pmatrix}
+\]</div>
+<p>Both <code>TN2</code> cells end up computing the <em>same</em> number — <code>0.005·(v_L + v_R)</code>, total forward speed — rather than the two differently-tuned channels the real bee circuit uses. That's a deliberate simplification: a wheeled base doesn't have two independent optic-flow axes to split speed across.</p>
+<div class="admonition tip">
+<p class="admonition-title">Lay the two pathways out in parallel</p>
+<p>The circuit now has two independent pathways feeding Step 4: heading (<code>TL → CL1 → TB</code>) and speed (<code>Wheels → TN2</code>). Click <strong>Side View</strong> in the network window's toolbar: it shows each container as a box, with columns from left to right and depth rows from top to bottom. Drag <code>Wheels</code> into the same column as <code>TL</code>, and <code>TN2</code> into the same column as <code>CL1</code>, both one depth row below the heading pathway. The two pathways now sit side by side at the same processing stage.</p>
+<p>In the main network view, each column shows its front-most element, with the ones behind it drawn as ghost panels. Move the <strong>Depth</strong> slider in the toolbar to switch between viewing the heading pathway and the speed pathway.</p>
+<p>This only changes how the network is drawn: the columns and depths have no effect on the order in which layers are computed or on what they compute.</p>
+</div>
+<h3 id="step-4-gate-speed-by-heading-tbgate">Step 4 — Gate speed by heading (<code>TBGate</code>)</h3>
+<p>Add a <strong>ProductLayer</strong> named <code>TBGate</code> (<code>n=8</code>, <code>tau_rise=0</code>, <code>tau_decay=0</code>, <code>bias=0</code>, <code>activation=linear</code>). A <code>ProductLayer</code> <strong>multiplies</strong> the totals of its incoming connections instead of summing them — give it two:</p>
+<ul>
+<li><code>TB → TBGate</code>: <strong>One-to-one</strong> preset, Amplitude <code>1.0</code> (identity).</li>
+<li><code>TN2 → TBGate</code>: <strong>Uniform</strong> preset, Amplitude <code>1.0</code> — every <code>TBGate</code> cell receives <code>TN2_0 + TN2_1</code> (both channels, summed, broadcast identically to all 8 cells).</li>
+</ul>
+<p>So <code>TBGate[k] = TB[k] · (TN2_0+TN2_1)</code> — the instantaneous "am I moving, and which way am I facing" signal for ring position <code>k</code>.</p>
+<div class="admonition info">
+<p class="admonition-title">A part with no direction in it</p>
+<p>Each <code>TB</code> cell is a fixed baseline of 0.5 plus a part that depends on heading: <code>TB[k] = 0.5 + wave(k)</code>, where <code>wave(k)</code> is positive for cells pointing where the robot is heading, negative for cells pointing away, and averages zero around the ring. Writing <code>s = TN2_0 + TN2_1</code> for speed, the product splits the same way:</p>
+<p><code>TBGate[k] = 0.5·s + wave(k)·s</code></p>
+<p><code>wave(k)·s</code> is the useful part: how much of the current movement goes in direction <code>k</code>. <code>0.5·s</code> is the same in all 8 cells and only says "the robot is moving". Integrated as it is, it would make every <code>CPU4</code> cell rise together, recording distance travelled rather than direction. Step 5 subtracts it.</p>
+</div>
+<h3 id="step-5-integrate-into-a-home-vector-cpu4">Step 5 — Integrate into a home vector (<code>CPU4</code>)</h3>
+<p>Add a <strong>LeakyLayer</strong> named <code>CPU4</code> (<code>n=16</code>, <code>tau_rise=0.0</code>, <code>tau_decay=0.0</code>, <code>bias=0.0</code>, <code>activation=hard_sigmoid</code>, <code>scale=1.0</code>, <strong><code>x0=0</code></strong>, <strong><code>output_mode=integral</code></strong>).</p>
+<p><code>CPU4</code> is split into two hemispheres of 8 cells each. Both receive the same <code>TBGate</code> signal, and each gets its own speed channel: <code>TN2_0</code> for hemisphere A, <code>TN2_1</code> for hemisphere B (since <code>TN2_0=TN2_1</code> in this simplified version, the hemispheres end up numerically identical here). Wire two connections:</p>
+<ul>
+<li><code>TBGate → CPU4</code> (<strong>Manual</strong>, weight <code>-1</code>): each <code>TBGate[k]</code> feeds <em>both</em> <code>CPU4[k]</code> and <code>CPU4[k+8]</code>.</li>
+<li><code>TN2 → CPU4</code> (<strong>Manual</strong>): <code>TN2_0 → CPU4[0..7]</code> and <code>TN2_1 → CPU4[8..15]</code>, weight <code>+1</code> each. Unlike <code>TN2 → TBGate</code>, which sums both channels into every cell, each <code>CPU4</code> cell gets only <strong>one</strong> channel.</li>
+</ul>
+<p>Both matrices are too big to type out cell by cell, but their shape is simple — each is just two 8×8 blocks stacked, written once with rows 0–7 as hemisphere A and rows 8–15 as hemisphere B:</p>
+<div class="arithmatex">\[
+W_{TBGate \to CPU4} = \begin{pmatrix} -I_8 \\ -I_8 \end{pmatrix} \in \mathbb{R}^{16\times8}
+\qquad\qquad
+W_{TN2 \to CPU4} = \begin{pmatrix} \mathbf{1}_8 &amp; \mathbf{0}_8 \\ \mathbf{0}_8 &amp; \mathbf{1}_8 \end{pmatrix} \in \mathbb{R}^{16\times2}
+\]</div>
+<p>where <span class="arithmatex">\(I_8\)</span> is the 8×8 identity (one <code>-1</code> per row, on the diagonal within its own 8-column block) and <span class="arithmatex">\(\mathbf{1}_8\)</span>/<span class="arithmatex">\(\mathbf{0}_8\)</span> are length-8 columns of all-ones/all-zeros. In the weight-matrix editor that's nothing more exotic than the one-to-one diagonals you've already wired in Steps 2–4 — just stamped down twice, once per hemisphere. Here's what each actually looks like in the editor's own <strong>Preview</strong> panel (rows = <code>CPU4</code> target, columns = source; red = excitatory, blue = inhibitory):</p>
+<div class="grid cards">
+<ul>
+<li>
+<p style="text-align: center;"><strong><code>TBGate → CPU4</code></strong></p>
+<p><img alt="TBGate → CPU4 weight preview: two stacked 8×8 negative identity blocks" src="../../../assets/screenshots/weight_tbgate_cpu4.png" /></p>
+</li>
+<li>
+<p style="text-align: center;"><strong><code>TN2 → CPU4</code></strong></p>
+<p><img alt="TN2 → CPU4 weight preview: TN2_0 solid into rows 0–7, TN2_1 solid into rows 8–15" src="../../../assets/screenshots/weight_tn2_cpu4.png" /></p>
+</li>
+</ul>
+</div>
+<p>Each <code>CPU4</code> cell adds up, over time, how far the robot has moved in that cell's direction, with the sign flipped. After a trip, the cells pointing back towards the start are the highest: <code>CPU4</code>'s bump points <strong>home</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">How <code>CPU4</code> integrates</p>
+<p><strong>What each cell receives.</strong> As in Step 4, write <code>s = TN2_0 + TN2_1</code>. Both <code>TN2</code> cells carry the same value (Step 3), so each one is <code>0.5·s</code>. <code>TBGate[k] = s · TB[k]</code> swings around <code>0.5·s</code>, and the <code>TN2 → CPU4</code> connection adds back exactly one channel, <code>0.5·s</code>. So a cell in hemisphere A receives <code>TN2_0 − TBGate[k]</code>, which can be written as</p>
+<div class="arithmatex">\[
+\text{input}_k = -\big(\text{TBGate}[k] - 0.5\,s\big) = -s\,\big(\text{TB}[k] - 0.5\big)
+\]</div>
+<p>The two parts do two different jobs:</p>
+<ul>
+<li><code>TBGate[k] − 0.5·s</code> is the robot's velocity as seen by cell <code>k</code>, centred on zero: positive for cells facing the direction of movement, negative for cells facing away, and zero when the robot stands still.</li>
+<li>The minus sign in front flips it, so cells facing the direction of movement are pushed <strong>down</strong> and cells facing back towards the start are pushed <strong>up</strong>.</li>
+</ul>
+<p><strong>What integral mode does.</strong> With <code>output_mode=integral</code>, <code>CPU4</code> doesn't follow its input: it keeps a running total <span class="arithmatex">\(S_k\)</span> per cell. Every tick it adds <code>input × dt</code> to that total, which starts at <code>x0</code> (here 0) and only goes back to it when you press <strong>↺ Reset</strong>:</p>
+<div class="arithmatex">\[
+S_k(t + \Delta t) = S_k(t) + \text{input}_k(t)\,\Delta t, \qquad S_k(0) = x_0 = 0
+\]</div>
+<p>Summed over all ticks, that is the integral of the input:</p>
+<div class="arithmatex">\[
+S_k(t) = -\int_0^t s\,\big(\text{TB}[k] - 0.5\big)\,dt'
+\]</div>
+<p><code>TB[k] − 0.5</code> is approximately a cosine of the angle between the heading <span class="arithmatex">\(\theta\)</span> and cell <code>k</code>'s direction <span class="arithmatex">\(\theta_k\)</span>, with some amplitude <span class="arithmatex">\(A\)</span> (Step 2), so</p>
+<div class="arithmatex">\[
+S_k(t) \approx -A \int_0^t s\,\cos(\theta - \theta_k)\,dt'
+\]</div>
+<p><span class="arithmatex">\(s\)</span> is proportional to the robot's speed (Step 3), so <span class="arithmatex">\(s\cos(\theta - \theta_k)\,dt'\)</span> is proportional to how far the robot moves along direction <span class="arithmatex">\(\theta_k\)</span> in one tick. The integral is therefore proportional to the robot's total displacement along <span class="arithmatex">\(\theta_k\)</span>, and <span class="arithmatex">\(S_k\)</span> is that displacement with the sign flipped. Standing still (<span class="arithmatex">\(s = 0\)</span>) adds nothing, so the memory holds. Driving back the way you came adds the opposite amount and undoes it. The bar you see is <span class="arithmatex">\(\text{CPU4}[k] = \text{hard\_sigmoid}(S_k)\)</span>.</p>
+<p><strong>Why <code>hard_sigmoid</code>.</strong> The activation turns the total into the bar you see: <code>hard_sigmoid(x) = clip(x/6 + 0.5, 0, 1)</code>. A total of 0 shows as 0.5, so every cell starts at the midpoint, with equal room to move up and down. (This 0.5 is the activation's own offset and is unrelated to <code>TB</code>'s 0.5 baseline from Step 2; the two values just happen to match.) Between −3 and +3 the output is a straight line, so a bar's height is proportional to the distance accumulated in its direction. Beyond that it stays at 0 or 1, which gives the memory a finite range: drive far enough in one direction and the aligned cells stop changing. A plain <code>sigmoid</code> would bend the response everywhere, so equal distances would no longer give equal changes in the bars.</p>
+<p><img alt="hard_sigmoid compared with sigmoid: a straight line from 0 at x=−3 to 1 at x=+3, passing through 0.5 at x=0, flat outside" src="../../../assets/figures/hard_sigmoid.svg" width="480" /></p>
+</div>
+<p>You've now built the full <strong>path integration</strong> half: <code>TL → CL1 → TB</code>, <code>Wheels → TN2</code>, <code>TBGate</code> and <code>CPU4</code>.</p>
+<h3 id="step-6-watch-it-work-drive-manually-watch-cpu4-fill-up">Step 6 — Watch it work: drive manually, watch <code>CPU4</code> fill up</h3>
+<p>Add <code>CPU4</code> and <code>TB</code> to the activation panel, press <strong>▶ Run</strong> and drive with <a href="../../tour/#manual-mode">⌨ Manual</a>. Bars 0–7 are hemisphere A and 8–15 hemisphere B; since <code>TN2_0 = TN2_1</code>, the two halves should always look the same.</p>
+<ul>
+<li><strong>At the start</strong> all 16 bars sit at <code>0.5</code>.</li>
+<li><strong>Drive away in a straight line.</strong> Cells facing the direction of travel sink below <code>0.5</code>, cells facing back towards the start rise above it, and the bump grows with distance. Its peak points home. Stop, and the bars freeze.</li>
+<li><strong>Drive back.</strong> The bump shrinks, and near the start all bars return to about <code>0.5</code>. <code>CPU4</code> stores displacement, not time spent in each direction, so any loop that ends where it started also leaves it flat.</li>
+</ul>
+<p>Compare with <code>TB</code>: its bump follows your current heading instantly, while <code>CPU4</code> changes only as you move. One is a compass, the other a memory.</p>
+<hr />
+<h2 id="part-2-homing-reading-the-vector-back-out">Part 2 — Homing: reading the vector back out</h2>
+<p><code>CPU4</code> holds the home vector, but it's in world (compass) coordinates. Steering needs to know how that compares to <strong>current</strong> heading.</p>
+<h3 id="step-7-the-pontine-cells-p">Step 7 — The pontine cells (<code>P</code>)</h3>
+<p>Add a <strong>LeakyLayer</strong> named <code>P</code> (<code>n=16</code>, <code>tau_rise=0.1</code>, <code>tau_decay=0.1</code>, <code>bias=0.0</code>, <code>activation=relu</code>). Connect <code>CPU4 → P</code> with <strong>One-to-one</strong>, Amplitude <code>1.0</code> — a plain relay, so <code>P</code> carries a copy of <code>CPU4</code>. In the next step it feeds each <code>CPU1</code> cell the <em>other</em> hemisphere's memory, inverted.</p>
+<h3 id="step-8-compare-to-current-heading-cpu1">Step 8 — Compare to current heading (<code>CPU1</code>)</h3>
+<p>Add a <strong>LeakyLayer</strong> named <code>CPU1</code> (<code>n=16</code>, <code>tau_rise=0.1</code>, <code>tau_decay=0.1</code>, <code>bias=0.0</code>, <code>activation=relu</code>, <code>noise_std=0.0</code> for now — Step 11 adds noise). Wire three incoming connections:</p>
+<ul>
+<li>
+<p><code>P → CPU1</code>: <strong>One-to-one</strong>, Amplitude <code>-1</code>, <strong>Offset <code>8</code></strong> — <code>W[i,j] = -1</code> where <code>j = (i+8) mod 16</code>. This crosses each hemisphere to the <em>other</em> hemisphere's matching ring position, negated.</p>
+</li>
+<li>
+<p><code>CPU4 → CPU1</code> (<strong>Manual</strong>, weight <code>+1</code>): hemisphere A shifts <strong>+1 ring step</strong> <em>within its own 8-cell ring</em> (<code>CPU1[i]</code> gets <code>CPU4[(i+1) mod 8]</code>, so <code>CPU1[7]</code> gets <code>CPU4[0]</code> — it wraps, it does not spill into hemisphere B's columns). Hemisphere B shifts <strong>−1 ring step</strong> the same way (<code>CPU1[i+8]</code> gets <code>CPU4[8 + ((i-1) mod 8)]</code>, so <code>CPU1[8]</code> gets <code>CPU4[15]</code>) — opposite directions, same 45° magnitude.</p>
+</li>
+<li><code>TB → CPU1</code> (<strong>Manual</strong>, weight <code>-1</code>): the <em>same</em> <code>TB[i]</code> cell feeds both <code>CPU1[i]</code> and <code>CPU1[i+8]</code> — current heading, unshifted, subtracted from both hemispheres. Same shape as <code>TBGate → CPU4</code> back in Step 5 — two stacked 8×8 negative identity blocks — just <code>TB</code> (8 cells) in place of <code>TBGate</code> here.</li>
+</ul>
+<p>Here's what the three connections look like in the editor's <strong>Preview</strong> panel (rows = <code>CPU1</code> target, columns = source; red = excitatory, blue = inhibitory):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;"><code>P → CPU1</code></th>
+<th style="text-align: center;"><code>CPU4 → CPU1</code></th>
+<th style="text-align: center;"><code>TB → CPU1</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><img alt="P → CPU1 weight preview: two diagonal bands offset by 8, wrapping top-right and bottom-left" src="../../../assets/screenshots/weight_p_cpu1.png" style="height:200px" /></td>
+<td style="text-align: center;"><img alt="CPU4 → CPU1 weight preview: a red diagonal shifted one column right in the top-left block and one shifted one column left in the bottom-right block, each wrapping within its block" src="../../../assets/screenshots/weight_cpu4_cpu1.png" style="height:200px" /></td>
+<td style="text-align: center;"><img alt="TB → CPU1 weight preview: two stacked 8×8 negative identity blocks" src="../../../assets/screenshots/weight_tb_cpu1.png" style="height:200px" /></td>
+</tr>
+</tbody>
+</table>
+<p>Put together (for <span class="arithmatex">\(i = 0..7\)</span>; the shifts wrap within each hemisphere, so read <span class="arithmatex">\(i+1\)</span> and <span class="arithmatex">\(i-1\)</span> mod 8):</p>
+<div class="arithmatex">\[\text{CPU1}[i] = \text{CPU4}[i+1] - \text{P}[i+8] - \text{TB}[i], \qquad \text{CPU1}[i+8] = \text{CPU4}[8 + (i-1)] - \text{P}[i] - \text{TB}[i]\]</div>
+<p>The <code>CPU4</code> and <code>P</code> terms cancel each other's baseline, but <code>TB</code>'s 0.5 remains, so the input to each <code>CPU1</code> cell sits below zero. Only the cells that the steering signal pushes above zero get through the <code>relu</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">What each connection to <code>CPU1</code> does</p>
+<ul>
+<li><code>CPU4 → CPU1</code> — the home vector, rotated by +45° in hemisphere A and −45° in hemisphere B.</li>
+<li><code>P → CPU1</code> — the <em>unrotated</em> home vector (the hemispheres are identical, so the other hemisphere's copy is the same memory), subtracted. This removes <code>CPU4</code>'s baseline and leaves the difference between the rotated and unrotated vectors — a cosine pointing further out to each side, at about ±112°.</li>
+<li><code>TB → CPU1</code> — the current heading, subtracted from both hemispheres.</li>
+</ul>
+<p>Each hemisphere ends up holding its own reference direction, one on each side of home, and its sum measures how badly the current heading matches that reference. Facing home, the heading is equally far from both, so the sums are equal and the robot drives straight. With home off to one side, the heading is closer to one reference than the other, so the sums differ and the robot turns.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">Why the opposite shifts?</p>
+<p>Shifting <code>CPU4</code> by +45° on one side and −45° on the other gives each hemisphere a <em>different vantage point</em> on the same stored vector — like sampling it from slightly left-of-centre and slightly right-of-centre. Subtracting the same <code>TB</code> from both breaks the left/right symmetry only when current heading doesn't match the stored direction: pointed straight at the goal, the two hemispheres balance; drift off course, and they diverge — exactly the asymmetry a differential-drive steering command needs. With no shift at all, both hemispheres would be identical and there'd be no way to tell left from right.</p>
+</div>
+<h3 id="step-9-read-it-out-steering-fw-motor">Step 9 — Read it out (<code>Steering</code>, <code>Fw</code>, <code>motor</code>)</h3>
+<p>Stone et al.'s own readout is simple: <strong>sum each hemisphere's <code>CPU1</code> activity and subtract</strong>. Here the two wheels do the subtracting: each wheel is driven by one hemisphere's sum, so the difference between the hemispheres becomes the difference between the wheel speeds, which turns the robot.</p>
+<p>Add a <strong>LeakyLayer</strong> named <code>Steering</code> (<code>n=2</code>, <code>tau_rise=0.1</code>, <code>tau_decay=0.1</code>, <code>bias=0.0</code>, <code>activation=relu</code>, <strong><code>scale=40.0</code></strong>). Connect <code>CPU1 → Steering</code> with a <strong>Manual</strong> matrix that flat-sums each hemisphere separately: <code>Steering[0]</code> gets weight <code>1</code> on <code>CPU1[0..7]</code> (hemisphere A) and <code>0</code> on the rest, and <code>Steering[1]</code> gets <code>1</code> on <code>CPU1[8..15]</code> (hemisphere B). Its time constant smooths the <code>CPU1</code> sums, and its <code>scale</code> sets the steering gain in one place.</p>
+<div class="admonition warning">
+<p class="admonition-title">A flat sum doesn't work with a raw cosine</p>
+<p>Summing a full-period cosine over evenly-spaced ring cells is <strong>always exactly zero</strong>, for any phase — there is nothing a flat sum could ever pick up from a clean, unclipped sinusoid. This only works because <code>CPU1</code>'s own <code>relu</code> (Step 8) has already clipped the negative half of the wave away; a half-wave-rectified cosine does not sum to zero. If you ever build a readout from a layer that <em>hasn't</em> been rectified, project onto a cosine template instead of summing flat, or you'll get zero regardless of the input.</p>
+</div>
+<p>Add a <strong>ConstantLayer</strong> named <code>Fw</code> (<code>n=2</code>, <code>value=30.0</code>) — a constant forward-thrust term that outputs 30 on both channels every step, completely independent of the vector circuit (it has no incoming connections). Finally, add the <strong>MotorLayer</strong> and wire both <code>Steering → motor</code> and <code>Fw → motor</code> with <strong>One-to-one</strong>, Amplitude <code>1.0</code>. The motor layer adds up its inputs, so each wheel gets its hemisphere's steering signal plus the constant 30.</p>
+<p>Here's what these connections look like in the editor's <strong>Preview</strong> panel (rows = target, columns = source; red = excitatory):</p>
+<div class="grid cards">
+<ul>
+<li>
+<p style="text-align: center;"><strong><code>CPU1 → Steering</code></strong></p>
+<p><img alt="CPU1 → Steering weight preview: row 0 is red over columns 0–7, row 1 is red over columns 8–15" src="../../../assets/screenshots/weight_cpu1_steering.png" /></p>
+</li>
+<li>
+<p style="text-align: center;"><strong><code>Steering → motor</code> and <code>Fw → motor</code></strong></p>
+<p><img alt="Steering → motor and Fw → motor weight preview: a 2×2 identity" src="../../../assets/screenshots/weight_steering_motor.png" /></p>
+</li>
+</ul>
+</div>
+<h3 id="step-10-test-it-drive-out-let-go">Step 10 — Test it: drive out, let go</h3>
+<p>Now the full circuit can do what it was built for — or almost.</p>
+<ol>
+<li>Tick <strong>Trail</strong> in the <a href="../../tour/#trail-checkbox">World tab</a>, so you can see the path the robot takes.</li>
+<li>Press <strong>▶ Run</strong>, switch on <a href="../../tour/#manual-mode">⌨ Manual</a> and drive the robot away from its starting position on a winding route — a few turns, a few seconds each.</li>
+<li>End the trip with the robot facing <strong>to one side</strong> of home (not straight away from it), then switch <strong>⌨ Manual</strong> off and let go. The network takes over and steers the robot back towards the start, by a much shorter route than the one it took out.</li>
+<li>Press <strong>↺ Reset</strong> and drive out again, but this time end the trip with the robot facing <strong>directly away</strong> from home before letting go. It doesn't turn back: it keeps driving away.</li>
+</ol>
+<p>Facing away, the two hemispheres of <code>CPU1</code> see the home vector equally far off to the left and to the right, so their sums are the same, both wheels get the same command, and nothing tips the robot one way or the other.</p>
+<h3 id="step-11-add-noise-and-test-again">Step 11 — Add noise, and test again</h3>
+<p>The fix is to make the two sides a little different at random. Open <code>CPU1</code>'s properties and set <strong><code>noise_std=2.0</code></strong> and <strong><code>noise_tau=1.5</code></strong>.</p>
+<div class="admonition info">
+<p class="admonition-title">Why the noise?</p>
+<p>A heading-error signal built from subtracting cosines has not one but <em>two</em> zero-crossings: one where you're facing the goal (a stable point — nudge off it and the signal pushes you back), and one where you're facing <strong>directly away</strong> from it (an unstable point — nudge off it and the correction grows instead of shrinking, but <em>at</em> that point the signal is exactly balanced with no inherent left/right bias). The noise kicks the system off that knife-edge, so it commits to turning one way or the other.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">How the noise is computed</p>
+<p>The noise is not a fresh random number every tick but a slowly wandering random signal. <code>noise_std</code> sets how hard it is kicked at each tick, and <code>noise_tau</code> how long it remembers past kicks: a larger <code>noise_tau</code> makes it change more slowly and wander further. In a <code>LeakyLayer</code> (and every other layer with these settings), each neuron gets its own independent noise <span class="arithmatex">\(n\)</span>, added to its input before the leaky filter.</p>
+<p>At the default time step <span class="arithmatex">\(\Delta t = 0.01\)</span> s, every tick updates it as</p>
+<div class="arithmatex">\[
+n \leftarrow n - \frac{\Delta t}{\tau}\,n + \sigma\,\Delta t\,\xi, \qquad \xi \sim \mathcal{N}(0, 1)
+\]</div>
+<p>with <span class="arithmatex">\(\sigma\)</span> = <code>noise_std</code> and <span class="arithmatex">\(\tau\)</span> = <code>noise_tau</code>. The two terms do separate jobs:</p>
+<ul>
+<li><span class="arithmatex">\(\sigma\,\Delta t\,\xi\)</span> — <strong>the kick.</strong> A new random number is drawn every tick, whatever <code>noise_tau</code> is; <code>noise_std</code> sets its size. (At other time steps the kick is rescaled so the noise keeps the same size.)</li>
+<li><span class="arithmatex">\(-\frac{\Delta t}{\tau}\,n\)</span> — <strong>the fade.</strong> Each tick, <span class="arithmatex">\(n\)</span> loses a fraction <span class="arithmatex">\(\Delta t/\tau\)</span> of its value, so old kicks fade away over about <span class="arithmatex">\(\tau\)</span> seconds: the bigger <code>noise_tau</code>, the more slowly they fade and the longer the noise remembers them.</li>
+</ul>
+<p>The value at any moment is the sum of the recent kicks, the older ones partly faded. With a large <span class="arithmatex">\(\tau\)</span>, many kicks add up before fading, so the noise drifts further and stays on one side longer; with a small <span class="arithmatex">\(\tau\)</span> it is little more than the latest kick. The typical size of the noise that results is</p>
+<div class="arithmatex">\[
+\sigma\,\sqrt{\tau\,\Delta t / 2}
+\]</div>
+<p>which for <code>noise_std=2.0</code>, <code>noise_tau=1.5</code> is about <strong>0.17</strong> — much smaller than <code>noise_std</code> itself, and comparable to the steering signal. With <code>noise_tau = 0</code>, the noise is instead drawn fresh every tick with standard deviation <code>noise_std</code>.</p>
+</div>
+<p>Repeat Step 10: drive out, and let go facing directly away from home. This time the robot hesitates briefly, commits to one side, turns around and comes back.</p>
+<p>Watch what happens when it gets there: the robot doesn't stop, but keeps <strong>circling around the starting spot</strong>. Once it is back, <code>CPU4</code> is flat — the home vector is zero, so there is no direction left to steer by, and the noise and the constant forward drive keep it looping. This is exactly what desert ants and bees do: when path integration says they are home but no other sense (a landmark, an odour) shows them the nest, they search in loops around the spot where it should be.</p>
+<hr />
+<h2 id="going-further">Going further</h2>
+<p>Fuller versions of this pathway add further stages between <code>CPU1</code> and the motors, rather than the direct <code>Steering</code>/<code>Fw</code> readout built above. For a more complete account of how a head-direction signal becomes a goal-directed steering command, see Westeinde et al. (2024), <em>"Transforming a head direction signal into a goal-oriented steering command"</em>. Adding those stages is a good next exercise once this version works.</p>
+<h2 id="what-to-try-next">What to try next</h2>
+<ul>
+<li><strong><a href="../../ringattractorbrain/">RingAttractorBrain</a></strong> — the companion circuit: estimating heading from wheel rotation alone (no compass), using the same ring-population idea.</li>
+<li><strong><a href="../../layers/ring_attractor/">RingAttractorLayer</a></strong> — full parameter reference and bump-formation checklist for <code>CL1</code>.</li>
+<li><strong><a href="../../layers/product/">ProductLayer</a></strong> — how multiplicative gating (<code>TBGate</code>) differs from the usual summed connections.</li>
+<li><strong><a href="../../wiring-brains/">Wiring Brains</a></strong> — weight-matrix presets (Cosine, One-to-one, Mexican hat, …) in full detail.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.top", "content.code.copy", "content.code.annotate", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var markup =
+      '<span class="lbp-title-project">little brain project</span>' +
+      '<span class="lbp-title-sim">SIMULATOR</span>';
+    document.querySelectorAll(
+      ".md-header__title .md-header__topic .md-ellipsis"
+    ).forEach(function (el) {
+      el.innerHTML = markup;
+    });
+  });
+</script>
+
+  </body>
+</html>
