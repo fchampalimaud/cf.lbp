@@ -44,6 +44,7 @@ Architecture
     (add/remove object or wall) or CollisionSensor geometry change.
 """
 
+import os
 import time
 import numpy as np
 import threading
@@ -72,6 +73,10 @@ _OVERHEAD_H_FACTOR = 3.0
 
 # Viewer sync interval (seconds) — decoupled from physics rate to reduce GPU load
 _VIEWER_SYNC_DT = 0.033   # ~30 fps
+
+# LBP_DEBUG_COLLISION=1 logs what each MuJoCo-path CollisionSensor sector touches
+# (whenever that set changes) — for diagnosing machine-specific phantom hits.
+_DEBUG_COLLISION = os.environ.get('LBP_DEBUG_COLLISION', '') not in ('', '0')
 
 def _hex_to_rgb(color):
     h = color.lstrip('#')
@@ -164,6 +169,9 @@ class MuJoCoEngine:
         self._robot_body_id  = -1       # backward-compat alias for agent 0
         self._collision_sector_geom_ids = {}   # (agent_idx, sensor_name) -> [geom_id, ...]; set by rebuild()
         self._agent_colors  = []        # hex per agent; re-applied after every rebuild
+        self._debug_last_contacts = {}  # (agent_idx, sensor_name) -> last logged contact set
+        if _DEBUG_COLLISION:
+            print(f"[collision-debug] enabled — mujoco {mujoco.__version__}, numpy {np.__version__}")
         self.rebuild(world, sim_cfg, n_agents=n_agents, agent_sensors=agent_sensors)
 
     # ── XML ───────────────────────────────────────────────────────────────────
@@ -753,14 +761,22 @@ class MuJoCoEngine:
             return
         with self._lock:
             touched_geoms = set()
+            debug_contacts = [] if _DEBUG_COLLISION else None
             for i in range(self.data.ncon):
                 c = self.data.contact[i]
                 touched_geoms.add(c.geom1)
                 touched_geoms.add(c.geom2)
+                if debug_contacts is not None:
+                    debug_contacts.append((c.geom1, c.geom2, float(c.dist)))
+            robot_xy = None
+            if debug_contacts is not None and agent_idx < len(self._robot_body_ids):
+                robot_xy = self.data.xpos[self._robot_body_ids[agent_idx]][:2].copy()
         for sensor in col_sensors:
             sector_ids = self._collision_sector_geom_ids.get((agent_idx, sensor.name))
             if sector_ids is None:
                 continue   # geometry not built yet (rebuild pending) — leave brain.<name> as-is
+            if debug_contacts is not None:
+                self._debug_log_contacts(agent_idx, sensor.name, sector_ids, debug_contacts, robot_xy)
             # Each sector is a list of sub-arc-segment geom ids (see _build_xml /
             # _collision_sector_n_pts) — hit iff ANY of its own segments touched something.
             hit_arr = np.array([
@@ -768,3 +784,27 @@ class MuJoCoEngine:
                 for sub_ids in sector_ids
             ])
             setattr(brain, sensor.name, sensor._finalize_hits(hit_arr, sim_cfg))
+
+    def _debug_log_contacts(self, agent_idx, sensor_name, sector_ids, contacts, robot_xy):
+        m = self.model
+        gname = lambda g: mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or f'geom#{g}'
+        bname = lambda g: mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[g]) or f'body#{m.geom_bodyid[g]}'
+        sector_of = {gid: j for j, sub_ids in enumerate(sector_ids) for gid in sub_ids}
+        hits = {}
+        for g1, g2, dist in contacts:
+            for own, other in ((g1, g2), (g2, g1)):
+                if own in sector_of:
+                    gx, gy = self.data.geom_xpos[other][:2]
+                    key = (sector_of[own], f"{gname(other)} at ({gx:+.3f}, {gy:+.3f})", bname(other))
+                    hits[key] = min(dist, hits.get(key, dist))
+        key = (agent_idx, sensor_name)
+        if set(hits) == self._debug_last_contacts.get(key, set()):
+            return
+        self._debug_last_contacts[key] = set(hits)
+        pos = f"({robot_xy[0]:+.3f}, {robot_xy[1]:+.3f})" if robot_xy is not None else "?"
+        if not hits:
+            print(f"[collision-debug] agent {agent_idx} '{sensor_name}' robot at {pos}: no contacts")
+            return
+        for (sector, other_g, other_b), dist in sorted(hits.items()):
+            print(f"[collision-debug] agent {agent_idx} '{sensor_name}' sector {sector} robot at {pos}: "
+                  f"touching {other_g} (body {other_b}) dist={dist:+.4f}")
